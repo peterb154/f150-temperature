@@ -38,6 +38,18 @@ void test_bad_calibration_is_not_a_divide_by_zero(void) {
   TEST_ASSERT_EQUAL_INT(FUEL_UNKNOWN, fuelPercent(100, 0));
 }
 
+// Uncorrected mode must reproduce the truck's own reading, so it can be checked
+// against an OBD scanner. Full tank read 116 raw and the scanner said 80.8%.
+void test_uncorrected_matches_the_scanner(void) {
+  TEST_ASSERT_INT_WITHIN(1, 81, fuelPercent(116, FUEL_RAW_CAPACITY));
+}
+
+// The two scales must not be accidentally equal, or validation proves nothing.
+void test_scales_differ(void) {
+  TEST_ASSERT_NOT_EQUAL(fuelPercent(116, FUEL_RAW_FULL),
+                        fuelPercent(116, FUEL_RAW_CAPACITY));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_unknown_before_any_frame);
@@ -48,5 +60,7 @@ int main(int, char**) {
   RUN_TEST(test_above_full_clamps);
   RUN_TEST(test_rounds_to_nearest);
   RUN_TEST(test_bad_calibration_is_not_a_divide_by_zero);
+  RUN_TEST(test_uncorrected_matches_the_scanner);
+  RUN_TEST(test_scales_differ);
   return UNITY_END();
 }

@@ -525,7 +525,7 @@ void updateDisplay() {
     simModeShown = false;
   }
   
-  shownFuel = fuelPercent(fuelRaw, FUEL_RAW_FULL);
+  shownFuel = fuelPercent(fuelRaw, FUEL_SCALE);
   if (shownFuel != drawnFuel) {
     drawnFuel = shownFuel;
     drawFuelCard(FUEL_X, FUEL_Y, FUEL_W, FUEL_H, shownFuel);
@@ -812,9 +812,10 @@ void drawFuelCard(int x, int y, int w, int h, int percent) {
   if (percent == FUEL_UNKNOWN) return;
 
   char buf[8];
-  snprintf(buf, sizeof(buf), "%d", percent);
-  // "100" is three wide glyphs; drop a size so it fits a 90px card
-  tft.setFont(percent >= 100 ? FLOOD_STATE_FONT : VALUE_FONT);
+  snprintf(buf, sizeof(buf), "%d%%", percent);
+  // '%' is a wide glyph: "100%" needs ~92px at 18pt against a 90px card, so
+  // drop a size for the one value that overflows.
+  tft.setFont(percent >= 100 ? SMALL_FONT : FLOOD_STATE_FONT);
   tft.setTextColor(percent <= 15 ? COLOR_WARNING : COLOR_TEXT);
   tft.getTextBounds(buf, 0, 0, &x1, &y1, &tw, &th);
   tft.setCursor(x + (w - tw) / 2, y + OAT_VALUE_OFFSET_Y);

@@ -21,7 +21,22 @@
 // tanks. If it tracks, the decode is right. If it diverges, it is not.
 
 #define FUEL_UNKNOWN  (-1)
-#define FUEL_RAW_FULL 116   // 0x465 byte6 with the tank topped off, 2026-09-26
+
+// 0x465 byte6 with the tank topped off, 2026-09-26. Dividing by this makes a
+// full tank read 100%, correcting the truck's under-reading sender.
+#define FUEL_RAW_FULL 116
+
+// 36 gal x4. Dividing by this reproduces the truck's OWN (wrong) reading, so it
+// can be compared directly against the dash and an OBD scanner. Not a guess:
+// 116 / 0.808 = 143.6, so the module's own idea of capacity really is ~36 gal.
+#define FUEL_RAW_CAPACITY 144
+
+// VALIDATION MODE. While the decode is unconfirmed we show the UNCORRECTED
+// value, because that is the only reading that can be checked against an
+// external source. Showing the corrected value would test the decode and the
+// correction at once, and a divergence would not say which one was wrong.
+// Switch to FUEL_RAW_FULL once the reading is confirmed to track the dash.
+#define FUEL_SCALE FUEL_RAW_CAPACITY
 
 // Convert the raw byte to a corrected percentage, or FUEL_UNKNOWN if we have
 // not seen a frame yet. Assumes the sender is linear from empty to full; if the
